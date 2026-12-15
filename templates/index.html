@@ -1,0 +1,312 @@
+{%extends "base.html"%}
+
+{%block title%}
+Home
+{%endblock%}
+
+{% block extra_css %}
+<link rel="stylesheet" href="../static/index.css">
+{%endblock%}
+
+{%block content%}
+<div class="content">
+    <div class="greet">
+        {% if logged_in %}
+            <p class="title">🎨 Welcome back, {{username}}</p>
+        {% else %}
+            <p class="title">🎨 Welcome!</p>
+        {% endif %}
+        <p class="website-function">Create beautiful cross-stitch and pixel art patterns in minutes.</p>
+    </div>
+
+    <div class="create-new-section">
+        <p class="title">Create New</p>
+
+        <div class="customise">
+            <div id="grid"></div>
+
+            <form method="POST" action="{{ url_for('createGrid') }}">
+                <div class="dimensions-section">
+                    <p class="customise-title">Customise grid</p>
+                    
+                    <div class="naming-section">
+                        <p>Name your pattern:  </p>
+                        <input name="patternName" class="nameInput" type="text" value="Untitled" maxlength="50" required>
+                    </div>
+
+                    <div id="flash-messages">
+                        {% with messages = get_flashed_messages(
+                            with_categories=True,
+                            category_filter=["createGrid"]
+                        ) %}
+                            {% for category, message in messages %}
+                                <p class="{{ category }}" data-form="{{ category }}">
+                                    {{ message }}
+                                </p>
+                            {% endfor %}
+                        {% endwith %}
+                    </div>
+
+                    <div class="columns">
+                        <p>Columns</p>
+                        
+                        <div class="number-selector">
+                            <button type="button" id="columns-minus">&ndash;</button>
+                            <input name="columnsNumber" id="columns-number" value="4">
+                            <button type="button" id="columns-plus">+</button>
+                        </div>
+                    </div>
+
+                    <div class="rows">
+                        <p>Rows</p>
+                        
+                        <div class="number-selector">
+                            <button type="button" id="rows-minus">&ndash;</button>
+                            <input name="rowsNumber" id="rows-number" value="4">
+                            <button type="button" id="rows-plus">+</button>
+                        </div>
+                    </div>
+
+                    <p class="extra-info">(Can readjust after creating grid)</p>
+
+                </div>
+
+                <button type="submit" class="create-button">Create Pattern</button>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <p class="title">My Patterns</p>
+
+        {% if not logged_in %}
+        <div class="edit_patterns_unavailable">
+            <img src="{{ url_for('static', filename='images/stars-left.png') }}" alt="Picture" class="star-pic">
+            <p class="removeMargin">Sign up to save and edit your stitch patterns!</p>
+            <img src="{{ url_for('static', filename='images/stars-right.png') }}" alt="Picture" class="star-pic">
+        </div>
+        {% else %}
+
+            {%if art%}
+                <div class="patterns-grid">
+                    {% for artwork in art %}
+                        <a class="artwork-card" href="{{ url_for('edit') }}?id={{ artwork['artwork_id'] }}">
+                            <div class="pixel-grid"
+                                data-columns="{{ artwork['columns'] }}"
+                                data-rows="{{ artwork['rows'] }}"
+                                data-id="{{ artwork['artwork_id'] }}"
+                                data-name="{{ artwork['name'] }}"
+                                data-colours='{{ artwork["colours"] | tojson }}'
+                                data-icons='{{ artwork["icons"] | tojson }}'>
+                                <div class="menu-container">
+                                    <button class="menu-button">
+                                        ⋮
+                                    </button>
+
+                                    <div class="dropdown-menu">
+                                        <button class="delete-button">Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <p><strong>Name:</strong> {{ artwork["name"] }}</p>
+                        </a>
+                    {% else %}
+                        <p>No saved stitch patterns found. If your expecting a pattern to be here then please fill in a help form.</p>
+                    {% endfor %}
+                </div>
+            {%else%}
+                <p>No saved stitch patterns found. If your expecting a pattern to be here then please fill in a help form.</p>
+            {%endif%}
+        {% endif %}
+
+        <div id="delete-overlay">
+            <div id="delete-modal">  
+                <p>Are you sure you want to delete this pattern?</p>
+                <button id="yes-delete">Yes</button>
+                <button id="no-delete">No</button> 
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function sendDeleteRequest(name,artId) {
+                try {
+                    const response = await fetch("/deletePattern", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            name: name,
+                            artId: Number(artId)
+                        })
+                    });
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        console.log("Artwork deleted.");
+                        location.reload();
+                    } else {
+                        console.error(result.error);
+                    }
+
+                } catch (error) {
+                    console.error("Error sending colours:", error);
+                }
+            }
+        //code for making the prievew grid 
+        function previewGrid() {
+            const grid = document.getElementById("grid");
+            const columnsNumber = document.getElementById("columns-number").value;
+            const rowsNumber = document.getElementById("rows-number").value;
+
+            grid.innerHTML = "";
+            grid.style.display = `grid`;
+            grid.style.gridTemplateColumns = `repeat(${columnsNumber}, 1fr)`;
+            grid.style.gridTemplateRows = `repeat(${rowsNumber}, 1fr)`;
+
+            for (var i = 0; i < (rowsNumber * columnsNumber); i++){
+                const pixel = document.createElement("div");
+                pixel.classList.add("pixel");
+                grid.appendChild(pixel);
+
+            }
+        }
+        previewGrid()
+
+        //code for making the preview of saved patterns
+        document.querySelectorAll(".pixel-grid").forEach(grid => {
+            const columns = Number(grid.dataset.columns);
+            const rows = Number(grid.dataset.rows);
+            const colours = JSON.parse(grid.dataset.colours);
+            const savedIcons = JSON.parse(grid.dataset.icons);
+
+            grid.style.display = `grid`;
+            grid.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+            grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+            for (var i = 0; i < (rows * columns); i++){
+                const pixel = document.createElement("div");
+
+                pixel.style.backgroundColor = colours[i];
+
+                grid.appendChild(pixel);
+
+                if (savedIcons[i] != null){
+                    const iconImage = document.createElement("img");
+                    iconImage.src = `/static/images/${savedIcons[i]}.png`;
+                    iconImage.classList.add("pixel-icon");
+                    iconImage.alt = "";
+                    pixel.replaceChildren(iconImage);
+                };
+            };
+
+        });
+
+        //code for getting the number of columns
+        const columnsMinus = document.getElementById("columns-minus");
+        const columnsPlus = document.getElementById("columns-plus");
+
+        columnsPlus.addEventListener("click", () => {
+            const columnsNumber = document.getElementById("columns-number");
+
+            let columnCount = columnsNumber.value
+            columnCount++;
+            columnsNumber.value = columnCount;
+            previewGrid()
+        });
+
+        columnsMinus.addEventListener("click", () => {
+            columnsNumber = document.getElementById("columns-number");
+
+            let columnCount = columnsNumber.value
+            if (columnCount > 1) {
+                columnCount--;
+                columnsNumber.value = columnCount;
+                previewGrid()
+            }
+        });
+
+        //code for getting the number of rows
+        const rowsMinus = document.getElementById("rows-minus");
+        const rowsPlus = document.getElementById("rows-plus");
+
+        rowsPlus.addEventListener("click", () => {
+            const rowsNumber = document.getElementById("rows-number");
+
+            let rowCount = rowsNumber.value
+            rowCount++;
+            rowsNumber.value = rowCount;
+            previewGrid()
+        });
+
+        rowsMinus.addEventListener("click", () => {
+            const rowsNumber = document.getElementById("rows-number");
+
+            let rowCount = rowsNumber.value
+            if (rowCount > 1) {
+                rowCount--;
+                rowsNumber.value = rowCount;
+                previewGrid()
+            }
+        });
+        
+        //code for deleting saved patterns
+        const menuButton = document.querySelectorAll(".menu-button");
+        const deleteOverlay = document.getElementById("delete-overlay");
+        let selectedArtworkId = null;
+
+        menuButton.forEach(button => {
+            let open=false;
+            const container = button.closest(".menu-container");
+            const dropdownMenu = container.querySelector(".dropdown-menu");
+            button.addEventListener("click", (event) => {
+                if (open===false){
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    dropdownMenu.style.display = "block";
+                    open=true;
+                }
+                else{
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    dropdownMenu.style.display = "none";
+                    open=false;
+                }
+
+            }, true);
+
+        });
+
+        const deleteButton =document.querySelectorAll(".delete-button");
+
+        deleteButton.forEach(button => {
+            button.addEventListener("click", (event) => {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                const artworkContainer = button.closest(".pixel-grid");
+
+                selectedArtworkId = artworkContainer.dataset.id;
+                selectedArtworkName = artworkContainer.dataset.name;
+
+                deleteOverlay.style.display = "flex";
+            }, true);
+        });
+
+        const yesButton = document.getElementById("yes-delete");
+        const noButton = document.getElementById("no-delete");
+        noButton.addEventListener("click", (event) => {
+            deleteOverlay.style.display = "none";
+        });
+        yesButton.addEventListener("click", (event) => {
+            sendDeleteRequest(selectedArtworkName,selectedArtworkId);
+        });
+        
+    </script>
+</div>
+
+{%endblock%}

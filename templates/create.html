@@ -1,0 +1,465 @@
+{%extends "base.html"%}
+
+{%block title%}
+Create 
+{%endblock%}
+
+{% block extra_css %}
+<link rel="stylesheet" href="../static/create.css">
+{%endblock%}
+
+{%block content%}
+<div class="content">
+    <div class="pattern-info">
+        <p class="name">Pattern name: {{ name }}</p>
+        <p class="size">Grid size:  <span id="column-count">{{ columns }}</span> x  <span id="row-count">{{ rows }}</span></p>
+        
+        <div class="save-download">
+            {% if logged_in %}
+            <button id="download">Download pattern</button>
+            <button id="save">Save Pattern</button>
+            {% else %}
+            <button id="download">Download pattern</button>
+            <p class="message-about-saving">Sign up to save your patterns</p>
+            {% endif %}
+        </div>
+        <div id="flash-messages">
+            {% with messages = get_flashed_messages(
+                with_categories=True,
+                category_filter=["recieveColours"]
+            ) %}
+                {% for category, message in messages %}
+                    <p class="{{ category }}" data-form="{{ category }}">
+                        {{ message }}
+                    </p>
+                {% endfor %}
+            {% endwith %}
+        </div>
+
+    </div>
+
+    <div class="gridANDstitches">
+        <div id="grid">
+            <div id="artwork-data"
+            data-colours='{{ colours | tojson }}'
+            data-columns='{{ columns | tojson }}'
+            data-rows='{{ rows | tojson }}'
+            data-name='{{ name | tojson }}'
+            data-icons='{{ icons | tojson }}'>
+            </div>
+        </div>
+
+        <div class="icon-menu">
+            <p>Drag and drop different stitch marks</p>
+            <div id="icon-toolbar">
+                <img
+                    src="{{ url_for('static', filename='images/full.png') }}"
+                    class="draggable-icon"
+                    draggable="true"
+                    data-icon="full"
+                    alt="full stitch icon"
+                >
+                <img
+                    src="{{ url_for('static', filename='images/half.png') }}"
+                    class="draggable-icon"
+                    draggable="true"
+                    data-icon="half"
+                    alt="full stitch icon"
+                >
+                <img
+                    src="{{ url_for('static', filename='images/backstitch.png') }}"
+                    class="draggable-icon"
+                    draggable="true"
+                    data-icon="backstitch"
+                    alt="full stitch icon"
+                >
+                <img
+                    src="{{ url_for('static', filename='images/knot.png') }}"
+                    class="draggable-icon"
+                    draggable="true"
+                    data-icon="knot"
+                    alt="full stitch icon"
+                >
+                <img
+                    src="{{ url_for('static', filename='images/quartar.png') }}"
+                    class="draggable-icon"
+                    draggable="true"
+                    data-icon="quartar"
+                    alt="full stitch icon"
+                >
+                <img
+                    src="{{ url_for('static', filename='images/threeQuarter.png') }}"
+                    class="draggable-icon"
+                    draggable="true"
+                    data-icon="threeQuarter"
+                    alt="full stitch icon"
+                >
+            </div>
+            <button id="removeIcon">Remove stitch mark</button>
+        </div>
+
+    </div>
+
+
+    <div class="adjust or get colour">
+        <div class="colourButtons">
+            <button id="getColour"><img class="paintIcon" src="{{ url_for('static', filename='images/paintIcon.png') }}" alt="Picture">Get sqaure's color</button>
+            <button id="resetButton">Reset</button>
+        </div>
+        <div class="addButtons">
+            <button class="add" id="add-column-left">Add column to left</button>
+            <button class="add" id="add-column-right">Add column to right</button>
+            <button class="add" id="add-row-top">Add row on top</button>
+            <button class="add" id="add-row-bottom">Add row on bottom</button>
+        </div>
+    </div>
+
+    <div id="resetOverlay">
+        <div id="resetModal"> 
+            <p><span style="color: red;">WARNING:</span> Pressing yes will reset your pattern back to all white.</p>
+            <button id="resetYes">Yes</button>
+            <button id="resetNo">No</button>
+        </div>
+    </div>
+
+    <div class="colour-contain">
+        <button id="colour-btn">Choose Colour</button>
+        <input type="color" id="colour-picker" value="#E40754"> 
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        let colours;
+        let savedIcons;
+        async function sendColoursToFlask(name,colours,rowNumber,columnsNumber,savedIcons) {
+            try {
+                const response = await fetch("/receiveColours", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        colours: colours,
+                        rows: Number(rowNumber),
+                        columns: Number(columnsNumber),
+                        icons:savedIcons
+                    })
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    console.log("Artwork saved successfully");
+                } else {
+                    console.error(result.error);
+                }
+
+            } catch (error) {
+                console.error("Error sending colours:", error);
+            }
+        }
+        //once page loads, grid is made using columns and rows variables
+        function createGrid() {
+
+            const artworkData = document.getElementById("artwork-data");
+            colours = JSON.parse(artworkData.dataset.colours);
+            var columnsNumber = JSON.parse(artworkData.dataset.columns);
+            var rowNumber = JSON.parse(artworkData.dataset.rows);
+            var name = JSON.parse(artworkData.dataset.name);
+
+            const grid = document.getElementById("grid");
+
+            // Remove the previous grid
+            grid.innerHTML = "";
+
+            // Set the number of columns
+            grid.style.gridTemplateColumns = `repeat(${columnsNumber}, minmax(0, 1fr))`;
+
+            // Create each square and adds its colour to the list
+            if (colours==false){
+                savedIcons = Array(rowNumber * columnsNumber).fill(null);
+                colours = [];
+                for (var i = 0; i < (rowNumber * columnsNumber); i++){
+                    const pixel = document.createElement("div");
+                    pixel.classList.add("pixel");
+                    grid.appendChild(pixel);
+                    colours.push(getComputedStyle(pixel).backgroundColor);
+                }
+            }else{
+                savedIcons = JSON.parse(artworkData.dataset.icons);
+
+                for (var i = 0; i < (rowNumber * columnsNumber); i++){
+                    const pixel = document.createElement("div");
+                    pixel.classList.add("pixel");
+                    pixel.style.backgroundColor = colours[i];
+                    pixel.dataset.icon = savedIcons[i];
+                    grid.appendChild(pixel);
+
+                    if (savedIcons[i] != null){
+                        const iconImage = document.createElement("img");
+                        iconImage.src = `/static/images/${savedIcons[i]}.png`;
+                        iconImage.classList.add("pixel-icon");
+                        iconImage.alt = "";
+                        pixel.replaceChildren(iconImage);
+                    };
+                }
+            }
+            //code for the add columns and rows button 
+            const columnAddLeft = document.getElementById("add-column-left");
+            const columnAddRight = document.getElementById("add-column-right");
+            const rowAddBottom = document.getElementById("add-row-bottom");
+            const rowAddTop = document.getElementById("add-row-top");
+
+            rowAddBottom.addEventListener("click", () => {
+                rowNumber++;
+
+                const rowCount=document.getElementById("row-count")
+                rowCount.textContent = rowNumber;
+
+                grid.style.gridTemplateRows = `repeat(${rowNumber}, 1fr)`;
+                for (var i = 0; i < columnsNumber; i++){
+                    const pixel = document.createElement("div");
+                    pixel.classList.add("pixel");
+                    grid.appendChild(pixel);
+                    colours.push(getComputedStyle(pixel).backgroundColor);
+                    savedIcons.push(null);
+                }
+            });
+
+            rowAddTop.addEventListener("click", () => {
+                rowNumber++;
+
+                const rowCount=document.getElementById("row-count")
+                rowCount.textContent = rowNumber;
+
+                grid.style.gridTemplateRows = `repeat(${rowNumber}, 1fr)`;
+                for (var i = 0; i < columnsNumber; i++){
+                    const pixel = document.createElement("div");
+                    pixel.classList.add("pixel");
+                    grid.insertBefore(pixel, grid.children[i]);
+
+                    const colour=window.getComputedStyle(pixel).backgroundColor;
+                    colours.unshift(colour);
+                    savedIcons.unshift(null);
+                }
+            });
+            
+            columnAddLeft.addEventListener("click", () => {
+                columnsNumber++;
+
+                const columnCount=document.getElementById("column-count")
+                columnCount.textContent = columnsNumber;
+
+                grid.style.gridTemplateColumns = `repeat(${columnsNumber}, 1fr)`;
+                for (let row = 0; row < rowNumber; row++) {
+                    const pixel = document.createElement("div");
+                    pixel.classList.add("pixel");
+                    pixel.style.backgroundColor = "white";
+
+                    // Find where the new pixel belongs
+                    const index = row * columnsNumber;
+
+                    // Add the pixel to the grid
+                    grid.insertBefore(pixel, grid.children[index] || null);
+
+                    // Add white to the colours array at the same position
+                    colours.splice(index, 0, "rgb(255, 255, 255)");
+                    savedIcons.splice(index, 0, null);
+                }
+
+            });
+
+            columnAddRight.addEventListener("click", () => {
+                const oldColumnsNumber = columnsNumber;
+                columnsNumber++;
+                const columnCount=document.getElementById("column-count")
+                columnCount.textContent = columnsNumber;
+                grid.style.gridTemplateColumns = `repeat(${columnsNumber}, 1fr)`;
+
+                for (let i = 0; i < rowNumber; i++) {
+                    const pixel = document.createElement("div");
+
+                    pixel.classList.add("pixel");
+
+                    const position = (i + 1) * oldColumnsNumber + i;
+
+                    grid.insertBefore(pixel, grid.children[position]);
+                    
+                    const colour=window.getComputedStyle(pixel).backgroundColor;
+                    colours.splice(position, 0, colour);
+                    savedIcons.splice(position, 0, null);
+                }
+            });
+
+            //code that paints the boxes or gets the colour from them or removes icons from them
+            //code to remove icons
+            let removingIconMode = false;
+            const removeIcon = document.getElementById("removeIcon");
+            removeIcon.addEventListener("click", event => {
+                removingIconMode = true;
+            });
+
+            const getColourButton = document.getElementById("getColour");
+            let pickingColour = false;
+
+            getColourButton.addEventListener("click", () => {
+                pickingColour = true;
+            });
+
+            grid.addEventListener("click", (event) => {
+                const pixel = event.target.closest(".pixel");
+                const pixels = grid.querySelectorAll(".pixel");
+                if (pickingColour == true) {
+                    colourPicker.value =  rgbToHex(window.getComputedStyle(pixel).backgroundColor);
+                    button.style.backgroundColor = colourPicker.value;
+
+                    pickingColour = false;
+                } else if (removingIconMode ==true){
+                    pixel.querySelector(".pixel-icon")?.remove();
+                    removingIconMode =false;
+                }
+                else {
+                    pixel.style.backgroundColor = colourPicker.value;
+                    const i = Array.from(pixels).indexOf(pixel);
+                    colours[i] = window.getComputedStyle(pixel).backgroundColor;
+                }
+            });
+
+            // saving artwork to database
+
+            const save=document.getElementById("save");
+            if (save){
+                save.addEventListener("click", () => {
+                    sendColoursToFlask(name,colours,rowNumber,columnsNumber,savedIcons);
+                });
+            }
+
+        }
+        document.addEventListener("DOMContentLoaded", createGrid);
+
+        function rgbToHex(rgb) {
+            const values = rgb.match(/\d+/g).slice(0, 3);
+
+            return "#" + values.map(value =>
+                Number(value).toString(16).padStart(2, "0")
+            ).join("");
+        }
+
+        // code for the color picker button
+        const button = document.getElementById("colour-btn");
+        const colourPicker = document.getElementById("colour-picker");
+
+        button.style.backgroundColor = colourPicker.value;
+
+        button.addEventListener("click", () => {
+            colourPicker.click();
+        });
+
+        colourPicker.addEventListener("input", () => {
+            button.style.backgroundColor = colourPicker.value;
+        });
+
+        //code for download button
+        const downloadButton = document.getElementById("download");
+        downloadButton.addEventListener("click", () => {
+            html2canvas(document.getElementById("grid")).then(canvas => {     
+                canvas.toBlob(blob => {                                                
+                    const url = URL.createObjectURL(blob);                                 
+
+                    const a = document.createElement("a");                                 
+                    a.href = url;                                                         
+                    a.download = "pattern.png";                            
+                    a.click();                                                  
+
+                    URL.revokeObjectURL(url);                                           
+                }, "image/png");
+            });
+        });
+
+        //code for the reset button
+        const resetButton = document.getElementById("resetButton");
+        const resetOverlay = document.getElementById("resetOverlay");
+        resetButton.addEventListener("click", () => {
+            resetOverlay.style.display = "flex";
+        });
+
+        const resetNo=document.getElementById("resetNo");
+        const resetYes=document.getElementById("resetYes");
+        resetNo.addEventListener("click", () => {
+            resetOverlay.style.display = "none";
+        });
+
+        resetYes.addEventListener("click", () => {
+            var pixels=document.querySelectorAll(".pixel");
+            pixels.forEach(pixel => {
+                pixel.style.backgroundColor="white";
+            });
+            colours.fill("rgb(255, 255, 255)");
+
+            const icons = document.querySelectorAll("#grid img");
+
+            icons.forEach(icon => {
+                icon.remove();
+            });
+            savedIcons.fill(null);
+
+            resetOverlay.style.display = "none";
+        });
+
+        //code for dragging feature
+        let selectedIcon = null;
+
+        const icons = document.querySelectorAll(".draggable-icon");
+
+        icons.forEach(icon => {
+            icon.addEventListener("dragstart", event => {
+                selectedIcon = icon.dataset.icon;
+
+                event.dataTransfer.setData(
+                    "text/plain",
+                    selectedIcon
+                );
+            });
+        });
+
+        const grid = document.getElementById("grid");
+
+        grid.addEventListener("dragover", event => {
+            const pixel = event.target.closest(".pixel");
+
+            if (pixel) {
+                event.preventDefault();
+            }
+        });
+
+        grid.addEventListener("drop", event => {
+            const pixel = event.target.closest(".pixel");
+
+            if (!pixel) return;
+
+            event.preventDefault();
+
+            const iconName = event.dataTransfer.getData("text/plain");
+
+            pixel.dataset.icon = iconName;
+
+            const iconImage = document.createElement("img");
+
+            iconImage.src = `/static/images/${iconName}.png`;
+            iconImage.classList.add("pixel-icon");
+            iconImage.alt = "";
+
+            pixel.replaceChildren(iconImage);
+
+            const pixels = Array.from(
+                grid.querySelectorAll(".pixel")
+            );
+
+            const index = pixels.indexOf(pixel);
+
+            savedIcons[index] = iconName;
+        });
+
+    </script>
+</div>
+{%endblock%}

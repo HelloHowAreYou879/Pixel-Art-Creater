@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>{%block title%}{%endblock%}</title>
+
+        <link rel="stylesheet" href="../static/header.css">
+        <link rel="stylesheet" href="../static/sidebar.css">
+        <link rel="stylesheet" href="../static/footer.css">
+        {% block extra_css %}{% endblock %}
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Cursive:wght@400..700&display=swap" rel="stylesheet">
+    </head>
+    <body>
+        <header class="header-div">
+            <div class="page-link-container">
+                <a class="page-link" href="{{ url_for('home') }}">Home</a>
+                <a class="page-link" href="{{ url_for('help') }}">Help + FAQ</a>
+            </div>
+            <div>
+                {% if logged_in %}
+                    <a class="page-link" href="{{ url_for('logout') }}">Sign Out</a>
+                {% else %}
+                    <a id="signin-page-link">Sign In</a>
+                {% endif %}
+
+            </div>
+        </header>
+
+        <div id="overlay">
+            <div id="modal">   
+                <p id="close-button">X</p>        
+                <div id="login-modal">
+                    <h1>Log in</h1>
+
+                    <div id="flash-messages">
+                        {% with messages = get_flashed_messages(
+                            with_categories=True,
+                            category_filter=["login","signup"]
+                        ) %}
+                            {% for category, message in messages %}
+                                <p class="{{ category }}" data-form="{{ category }}">
+                                    {{ message }}
+                                </p>
+                            {% endfor %}
+                        {% endwith %}
+                    </div>
+
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <div class="account-form">
+                            <label>Email</label>
+                            <input type="email" name="email">
+
+                            <label>Password</label>
+                            <input type="password" name="password">
+                        </div>
+
+                        <button type="submit" class="account-button">Log in</button>
+                    </form>
+
+                    <h2>Dont have an account?</h2>
+                    <a id="signup-link" href="{{ url_for('signup') }}">Create an account here</a>
+                </div>
+
+                <div id="signup-modal">
+                    <h1>Already have an account?</h1>
+                    <a id="login-link" href="{{ url_for('login') }}">Log in here</a>
+
+                    <h2>Sign Up</h2>
+
+                    <div id="flash-messages">
+                        {% with messages = get_flashed_messages(
+                            with_categories=True,
+                            category_filter=["login","signup"]
+                        ) %}
+                            {% for category, message in messages %}
+                                <p class="{{ category }}" data-form="{{ category }}">
+                                    {{ message }}
+                                </p>
+                            {% endfor %}
+                        {% endwith %}
+                    </div>
+
+                    <form method="POST" action="{{ url_for('signup') }}">
+                        <div class="account-form">
+                            <label>Username</label>
+                            <input type="text" name="username" required>
+
+                            <label>Email</label>
+                            <input type="email" name="email" required>
+
+                            <label>Password</label>
+                            <input type="password" name="password" required>
+
+                            <p class="password-requirments">Passwords must have: <br>
+                                &bull;8 or more characters <br>
+                                &bull;Include one or more numbers <br>
+                                &bull;Include a special character <br>
+                                &bull;Include uppercase and lowercase letters <br>
+                            </p>
+                        </div>
+
+                        <button type="submit" class="account-button">Sign Up</button>
+                    </form>
+                </div>
+            </div>        
+        </div>
+
+        <div>
+            <aside class="side-bar">
+                <p class="sidebar-title">Recently used</p>
+                {% if not logged_in %}
+                <div class="recently_used_unavailable">
+                    <p class="signup_text">Sign up to save and edit your stitch patterns!</p>
+                    <button class="feedback-button">Give Feedback</button>
+                </div>
+                {% else %}
+                <div class="recent-projects">
+                    {% for artwork in sidebar_art %}
+                        <a class="past-project" href="{{ url_for('edit') }}?id={{ artwork['artwork_id'] }}">
+                            <p><strong>Name:</strong> <br>{{ artwork["name"] }}</p>
+                        </a>
+                    {% else %}
+                        <p class="no_art">No saved stitch patterns found. <br><br>If your expecting a pattern to be here then please fill in a help form.</p>
+                    {% endfor %}
+                </div>
+                <button class="feedback-button">Give Feedback</button>
+                {% endif %}
+            </aside>
+
+
+            <main>
+                {%block content%}
+                {%endblock%}
+            </main>
+        </div>
+
+        <footer>
+            <a class="footer-page-link">Home</a>
+            <a class="footer-page-link">Help + FAQ</a>
+            <a class="footer-page-link">Terms and Conditions of Use</a>
+        </footer>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const overlay = document.getElementById("overlay");
+                const messages = document.querySelectorAll("#flash-messages p");
+
+                if (messages.length > 0) {
+
+                    const category = messages[0].dataset.form;
+
+                    if (category === "signup") {
+                        overlay.style.display = "flex";
+                        loginSection.style.display = "none";
+                        signupSection.style.display = "block";
+                    } 
+                    else if (category === "login") {
+                        overlay.style.display = "flex";
+                        signupSection.style.display = "none";
+                        loginSection.style.display = "block";
+                    }
+                }
+            });
+            const overlay = document.getElementById("overlay");
+
+            const loginSection = document.getElementById("login-modal");
+            const signupSection = document.getElementById("signup-modal");
+
+            const signupLink = document.getElementById("signup-link");
+            const loginLink = document.getElementById("login-link");
+
+            const signinButton = document.getElementById("signin-page-link");
+
+
+            const closeButton = document.getElementById("close-button");
+
+            if (signinButton){
+                signinButton.addEventListener("click", () => {
+                    overlay.style.display = "flex";
+                    loginSection.style.display = "none";
+                    signupSection.style.display = "block";
+                });
+            }
+
+
+            // Switch from login to signup
+            signupLink.addEventListener("click", (event) => {
+                event.preventDefault();
+
+                loginSection.style.display = "none";
+                signupSection.style.display = "block";
+            });
+
+            // Switch from signup back to login
+            loginLink.addEventListener("click", (event) => {
+                event.preventDefault();
+
+                signupSection.style.display = "none";
+                loginSection.style.display = "block";
+            });
+
+            closeButton.addEventListener("click", () => {
+                overlay.style.display = "none";
+                loginSection.style.display = "none";
+                signupSection.style.display = "none";
+            });
+
+        </script>
+    </body>
+</html>

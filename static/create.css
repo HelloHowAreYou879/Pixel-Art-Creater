@@ -1,0 +1,240 @@
+.content{
+    background-color: #e9ecf5;
+    font-family: Roboto;
+    text-align: center;
+    padding-top: 110px;
+    padding-left: 250px;
+    padding-right: 50px;
+    padding-bottom: 40px;
+}
+p{
+    margin: 0;
+    margin-bottom: 15px;
+}
+.name{
+    font-size: 25px;
+    font-weight: bolder;
+}
+.size{
+    font-size: 20px;
+}
+#save,
+#download{
+    cursor: pointer;
+    border: none;
+    padding: 15px 18px;
+    background-color: rgb(38, 88, 134);
+    color: white;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+.message-about-saving{
+    display: inline-block;
+    margin: 0;
+    font-size: 16px;
+    color: rgb(38, 88, 134);
+    width: 120px;
+}
+.save-download{
+    display: flex;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    column-gap: 15px;
+}
+#grid{
+    width: 1000px;
+    height: 800px;
+    border: 1px solid black;
+    display: grid;
+    gap: 1px;
+    grid-auto-rows: 1fr;
+}
+.add{
+    border: none;
+    height: 50px;
+    width: 130px;
+    background-color: #ae76a6;
+    border-radius: 25px;
+    font-size: 16px;
+    color: white;
+    cursor: pointer;
+    margin: 0 10px;
+}
+#colour-btn{
+    border: 1px solid black;
+    height: 50px;
+    width: 400px;
+    border-radius: 15px;
+    font-size: 18px;
+    color: white;
+    cursor: pointer;
+    display: block;
+    font-weight: bolder;
+    margin: 0 auto;
+}
+.adjust{
+    margin-bottom: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+}
+#colour-picker{
+    opacity: 0;
+    position: absolute;
+    right: -60px;
+    bottom: -32px;
+}
+.colour-contain{
+    position: relative;
+    display: inline-block;
+}
+.pixel{
+    border: black solid 1px;
+    cursor: pointer;
+    background-color: white;
+    
+}
+#getColour{
+    padding: 5px 20px 5px 10px;
+    border: none;
+    border-radius: 35px;
+    background-color: white;
+    color: #666;
+    font-size: 18px;
+    align-items: center;
+    display: flex;
+    cursor: pointer;
+    box-shadow: 0px 0px 5px rgba(255, 255, 255, 0.3);
+}
+.paintIcon{
+    height: 50px;
+    width: 50px;
+}
+#resetButton{
+    border: none;
+    border-radius: 35px;
+    padding-left: 30px;
+    padding-right: 30px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: rgb(83, 18, 18);
+    box-shadow: 0px 0px 5px rgba(83, 18, 18, 0.3);
+    color: white;
+
+}
+.colourButtons{
+    display: flex;
+    text-align: center;
+    row-gap: 5px;
+    column-gap: 10px;
+    font-family: Roboto;
+}
+.addButtons{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+    row-gap: 5px;
+    column-gap: 5px;
+    font-family: Roboto;
+}
+#resetNo{
+    padding: 15px 33px;
+    border-radius: 10px;
+    background-color: rgb(34, 56, 82);
+    border:none;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    font-family: Roboto;
+}
+#resetYes{
+    padding: 15px 30px;
+    border-radius: 10px;
+    background-color: white;
+    color: rgb(34, 56, 82);
+    border: 1px solid rgb(34, 56, 82);
+    margin-right: 15px;
+    font-size: 16px;
+    cursor: pointer;
+    font-family: Roboto;
+}
+#resetOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+
+    background-color: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+#resetModal {
+    position: relative;
+    background-color: white;
+    border-radius: 20px;
+    padding: 40px;
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+
+    font-family: "Roboto", sans-serif;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    animation: modal-appear 0.2s ease-out;
+}
+.pixel {
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.pixel-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+}
+.draggable-icon{
+    width: 50px;
+    height: 50px;
+}
+#removeIcon{
+    padding: 10px 20px;
+    background-color: #5B7C5D;
+    font-size: 17px;
+    font-family: Roboto;
+    border-radius: 15px;
+    border: none;
+    color: white;
+    max-width: 150px;
+    max-height: 50px;
+    cursor: pointer;
+}
+.gridANDstitches{
+    display: flex;
+    column-gap: 20px;
+    margin: 30px auto;
+}
+#icon-toolbar{
+    display: grid;
+    grid-template-columns: 1fr;
+    row-gap: 50px;
+}
+.icon-menu p{
+    font-size: 30px;
+    width: 200px;
+}

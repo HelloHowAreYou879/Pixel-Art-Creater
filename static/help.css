@@ -1,0 +1,95 @@
+.submit-button,
+.title{
+    font-weight: bolder;
+    font-size: 30px;
+    color: rgb(62, 62, 62);
+    font-family: "Edu NSW ACT Cursive", cursive;
+}
+.FAQ{
+    background-color: white;
+    margin-bottom: 100px;
+    border-radius: 50px;
+}
+.content{
+    font-family: "Poppins", sans-serif;
+    background: #F4F8FC;
+    padding: 50px;
+    padding-top: 150px;
+    padding-left: 250px;
+}
+p{
+    margin: 0;
+    margin-bottom: 15px;
+    color: #3E3E3E;
+}
+.question-anwser{
+    margin-bottom: 20px;
+    background:white;
+    border-left:6px solid #5B7C5D;
+    border-radius:15px;
+    padding:25px;
+}
+.question{
+    font-size: 20px;
+    font-weight: bolder;
+    color: #C96B4B;
+}
+.help-form{
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    border-radius: 50px;
+}
+.text-box{
+    width:100%;
+    max-width:600px;
+    padding:15px;
+    border:2px solid #ddd;
+    border-radius:12px;
+    transition:0.2s;
+    font-size: 16px;
+}
+
+.text-box:focus{
+    outline:none;
+    border-color:#5B7C5D;
+}
+textarea{
+    resize: none;
+}
+.submit-button{
+    padding: 20px 100px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 20px;
+    background:#5B7C5D;
+    color:white;
+    transition:0.25s;
+}
+.submit-button:hover{
+    transform:translateY(-2px);
+    background:#3b523d;
+}
+.form-question{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.FAQ,
+.help-form{
+    padding: 60px;
+    margin-bottom: 60px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.212);
+}
+.explanation{
+    font-size: 20px;
+    margin-bottom: 70px;
+}
+main{
+    margin: 0 auto;
+}

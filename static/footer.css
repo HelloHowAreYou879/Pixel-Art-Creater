@@ -1,0 +1,20 @@
+footer{
+    color: rgba(0, 0, 0, 0.349);
+    background-color: #ccd6eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap:30px;
+    padding-left: 250px;
+    padding-right: 100px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+}
+.footer-page-link{
+    cursor: pointer;
+    font-size: 16px;
+}
+.footer-page-link:hover{
+    text-decoration: underline;
+}

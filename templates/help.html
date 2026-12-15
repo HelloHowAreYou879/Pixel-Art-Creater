@@ -1,0 +1,64 @@
+{%extends "base.html"%}
+
+{%block title%}
+Help 
+{%endblock%}
+
+{% block extra_css %}
+<link rel="stylesheet" href="../static/help.css">
+{%endblock%}
+
+{%block content%}
+<div class="content">
+    <div class="FAQ">
+        <p class="title">Frequently Asked Questions</p>
+        <p class="explanation">Need a hand? We've answered some of our most common questions below.</p>
+        <div class="question-section">
+            <div class="question-anwser">
+                <p class="question"><strong>Q : </strong> Can i post / sell my patterns?</p>  
+                <p><strong>A : </strong> Yes! Users have complete control over their patterns. You have the right to sell and post your patterns wherever you want.</p>  
+            </div>
+
+            <div class="question-anwser">
+                <p class="question"><strong>Q : </strong> How can i delete my account?</p>  
+                <p><strong>A : </strong> To delete your account, click your profile picture on the top right.Then click 'Delete my account'.</p>  
+            </div>
+
+            <div class="question-anwser">
+                <p class="question"><strong>Q : </strong> ---</p>  
+                <p><strong>A : </strong> ---.</p>  
+            </div>
+        </div>
+    </div>
+
+    <div class="help-form">
+        <p class="title">Contact Support</p>
+        <p class="explanation">Can't find your answer? Send us a message and we'll get back to you.</p>
+
+        <div class="form-question">
+                <p class="question">What is your name</p>
+                <input type="text" class="text-box" required>
+            </div>
+
+            <div class="form-question">
+                <p class="question">What is your email</p>
+                <input type="email" class="text-box" required>
+            </div>
+
+            <div class="form-question">
+                <p class="question">What do you need support with?</p>
+                <label><input type="checkbox"> Account issues</label><br>
+                <label><input type="checkbox"> Report a techinical issue</label><br>
+                <label><input type="checkbox"> Other</label><br>
+            </div>
+
+            <div class="form-question">
+                <p class="question">Please describe the issue in as much detail as possible</p>
+                <textarea class="text-box" rows="10" cols="100" required></textarea>
+            </div>
+            
+            <button class="submit-button">Submit</button>
+        </div>
+    </div>
+</div>
+{%endblock%}
