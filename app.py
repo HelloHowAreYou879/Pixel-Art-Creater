@@ -5,9 +5,12 @@ import string
 import re
 import json
 from datetime import datetime, timezone
+from dotenv import load_dotenv
+import os
 
+load_dotenv()
 app = Flask(__name__) 
-app.secret_key = "your-secret-key"
+app.secret_key = os.environ["SECRET_KEY"]
 
 rgb_pattern = re.compile(
     r"rgb\(\s*(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\s*,\s*"
