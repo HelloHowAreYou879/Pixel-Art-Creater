@@ -39,7 +39,8 @@ Through this project, I learnt how to code the backend using Flask, and how to c
 
 Live Website
 
-https://pixel-art-creater.onrender.com
+https://pixel-art-creater.onrender.com                 (It might take a couple of minutes to load.)
+
 Demo Account Details:
 Email: demoemailforemployers@gmail.com
 Password: IHopeYouAreHappy1@
